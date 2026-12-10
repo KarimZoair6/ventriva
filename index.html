@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ventriva</title>
+<meta name="claude:search" content="A working website prototype for Ventriva, a platform where university students showcase their projects and businesses discover, unlock and request them. Visitors can sign up or log in as a student or business, upload a project, choose what to share, search a project library, unlock details and send requests. Luxury design in ivory, black and deep wine with gold details, organised into separate pages.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE  premium product, calm, organised and direct
+   IDEA   a clean product catalogue where student work meets business buyers
+   PICTURE the live product itself: a project card being unlocked and a request arriving
+   COLOUR ivory ground, black ink and buttons, deep wine accent, fine gold details
+   TYPE   Playfair Display headings + Inter text
+   LAYOUT nav, demo strip, hero text beside product mock, then bands; stacks below 760px */
+:root{color-scheme:light dark;--bg:light-dark(#fdfcfa,#0c0c0e);--srf:light-dark(#f5f3ef,#151518);--ink:light-dark(#0e0e10,#f4f2ee);--mut:light-dark(#5e5c60,#aaa69f);--esp:light-dark(#0e0e10,#f4f2ee);--car:light-dark(#6e1423,#d9556a);--gold:light-dark(#a8834a,#d4b67e);--nude:light-dark(#eeebe6,#222226);--line:light-dark(#e4e0d9,#2b2b30);--tint:light-dark(#f6ebec,#2a1418);--redk:light-dark(#6e1423,#f0a3af);--ok:light-dark(#1f6b45,#7cc79a);--bad:light-dark(#a3241c,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,5.4vw,60px)}h2{font-size:clamp(32px,3.6vw,44px)}h3{font-size:20px}
+a{color:inherit}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid var(--esp);background:var(--esp);color:var(--bg);font:600 15px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)} .btn.car{background:var(--car);border-color:var(--car);color:#fff} .btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.btn:hover{filter:brightness(1.1)}.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--car);outline-offset:2px}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--srf);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+label{font-weight:600;font-size:14px;display:block;margin-bottom:6px}
+.muted{color:var(--mut)}.small{font-size:13px}
+@keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+[data-view]:not([hidden]){animation:vin .35s ease both}
+.step,.panel,.fld,.plan,.stat{transition:border-color .2s,transform .2s}
+.step:hover,.plan:hover{border-color:var(--car)}.fld:hover{transform:translateY(-3px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--gold)}
+.nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:10px max(5vw,16px);max-width:1340px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.logo b{font:600 22px "Playfair Display",Georgia,serif;letter-spacing:.22em}
+.links{display:flex;gap:4px;flex-wrap:wrap;margin-right:auto}
+.links a{text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px}
+.links a:hover,.links a.on{background:var(--nude)}
+.links a[hidden]{display:none}
+.filters .q input{font-size:18px;min-height:52px}
+.demo{background:var(--srf);color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+.demo div{max-width:1340px;margin:0 auto;padding:6px max(5vw,16px);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.demo button{font:600 13px Inter,sans-serif;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.demo button.on{background:var(--car);color:#fff}
+@media(max-width:760px){header{position:static}.nav{gap:8px 12px}.links{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;margin:0}.links a{flex:none;padding:8px 10px}#acct{margin-left:auto}#acct .btn{min-height:40px}}
+</style>
+<header>
+  <nav class="nav" aria-label="Main">
+    <a class="logo" href="#home" aria-label="Ventriva home">
+      <svg width="40" height="40" viewBox="0 0 100 100" aria-hidden="true"><use href="#ico"/></svg><b>VENTRIVA</b>
+    </a>
+    <div class="links">
+      <a href="#upload" data-nav="upload" data-show="student">Upload project</a>
+      <a href="#dashboard" data-nav="dashboard" data-show="student">My projects</a>
+      <a href="#explore" data-nav="explore" data-show="visitor business">Explore projects</a>
+      <a href="#dashboard" data-nav="dashboard" data-show="business">My requests</a>
+      <a href="#challenges" data-nav="challenges" data-show="visitor student business">Challenges</a>
+      <a href="#pricing" data-nav="pricing" data-show="visitor business">Plans</a>
+      <a href="#home-how" data-nav="how" data-show="visitor">How it works</a>
+    </div>
+    <form id="hs" role="search" hidden><input id="hs-q" type="search" placeholder="Search projects" aria-label="Search projects" style="min-height:40px;width:220px;border-radius:999px"></form>
+    <div id="acct" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+  </nav>
+  <div class="demo"><div><span>Demo view:</span><button data-as="student">Student</button><button data-as="business">Business</button><button data-as="visitor">Visitor</button></div></div>
+</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <g id="ico"><path d="M6 22 L22 14 L38 22 L22 30 Z" fill="var(--ink)"/><path d="M14 26 V33 C18 37 26 37 30 33 V26" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/><path d="M38 22 V31" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><path d="M62 14 H94 V20 H62 Z" fill="var(--car)"/><path d="M62 20 A4 4 0 0 0 70 20 A4 4 0 0 0 78 20 A4 4 0 0 0 86 20 A4 4 0 0 0 94 20" fill="var(--car)"/><path d="M65 26 V40 H91 V26" fill="none" stroke="var(--car)" stroke-width="3.5" stroke-linejoin="round"/><path d="M24 44 L50 88 L76 48" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 88 L76 48" fill="none" stroke="var(--car)" stroke-width="7" stroke-linecap="round"/></g>
+</defs></svg>
+
+<main>
+<!-- HOME -->
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero p.lead{font-size:18px;max-width:34em;margin:18px 0 26px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.mock{position:relative;min-height:440px;background:var(--srf);border:1px solid var(--line);border-radius:24px;padding:28px;overflow:hidden}
+.mock .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.mock .chips a{text-decoration:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px}
+.mock .chips a.on{background:var(--car);color:#fff}
+.mock .pc{background:var(--bg);color:var(--ink);border-radius:16px;max-width:400px;overflow:hidden;box-shadow:0 18px 40px -24px rgba(0,0,0,.35)}
+.mock .pc .cov{height:96px;background:var(--tint);color:var(--redk)}
+.mock .lock{margin:0 18px 18px;padding:12px;border:1.5px dashed var(--car);border-radius:10px;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.toast2{position:relative;margin:-14px 0 0 auto;width:fit-content;background:var(--bg);color:var(--ink);border-radius:14px;padding:14px 16px;max-width:270px;font-size:14px;border-left:0;box-shadow:0 14px 30px -16px rgba(0,0,0,.35);animation:rise .8s .4s both}
+@keyframes rise{from{transform:translateY(16px);opacity:0}}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:20px}
+.step .n{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold);font:600 18px "Playfair Display",Georgia,serif;margin-bottom:12px}
+.step .who{font-size:13px;font-weight:600;color:var(--mut);float:right}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:26px}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:24px}
+.panel ul{margin:10px 0 0;padding-left:20px}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:26px}
+.fld{border-radius:18px;padding:22px;min-height:170px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none}
+.dark{background:#0e0e10;color:#f4f2ee;border-top:1px solid #2b2b30}.dark h2{color:#d4b67e}
+.dark .muted{color:#aaa69f}
+.vm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}
+.vm p{font-size:18px}
+@media(max-width:760px){.hero,.two,.vm{grid-template-columns:minmax(0,1fr)}.steps,.fields{grid-template-columns:minmax(0,1fr)}.mock{min-height:400px}}
+@media(min-width:761px) and (max-width:1000px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section data-view="home">
+  <div class="band"><div class="wrap hero">
+    <div>
+      <h1>University projects, ready for real business.</h1>
+      <p class="lead">Students show the projects they have built. Startups, companies and investors find them, unlock the details and work with the people behind them.</p>
+      <div class="ctas"><a class="btn" href="#signup" data-role="student">I'm a student</a><a class="btn ghost" href="#signup" data-role="business">I'm a business</a><a class="btn car" href="#explore">Explore projects</a></div>
+      <p class="muted small" style="margin-top:18px">Starting with Technology &amp; Engineering, Business &amp; Marketing, and Design &amp; Creative fields.</p>
+    </div>
+    <div class="mock" aria-label="Preview of a project card in the Ventriva library">
+      <div class="chips"><a href="#explore" data-field="tech" class="on">Technology &amp; Engineering</a><a href="#explore" data-fc="Egypt">Egypt</a><a href="#explore" data-fl="English">English</a><a href="#explore" data-fu="Cairo University">Cairo University</a></div>
+      <a class="pc" href="#project-p1" style="display:block;text-decoration:none" aria-label="Open the SmartQueue sample project">
+        <div class="cov" id="mockcov"></div>
+        <div style="padding:16px 18px"><strong style="font:700 24px 'Playfair Display',Georgia,serif">SmartQueue: clinic waiting-time app</strong><p style="margin:6px 0 0;font-size:14px;color:var(--mut)">Patients join a clinic queue from their phone and get a text when it is their turn.</p></div>
+        <div class="lock"><span>Full report, code and contact are locked</span><span class="btn sm car">Unlock</span></div>
+      </a>
+      <a class="toast2" href="#dashboard" data-as-go="student" style="display:block;text-decoration:none"><strong>New request</strong><br>Delta Clinics wants to collaborate on SmartQueue.</a>
+    </div>
+  </div></div>
+
+  <div class="band" id="home-how" style="padding-top:0"><div class="wrap">
+    <h2>From a finished project to a real opportunity in six steps</h2>
+    <div class="steps">
+      <div class="step"><span class="who">Everyone</span><div class="n">1</div><h3>Sign up</h3><p class="muted">Join as a student or graduate, or as a startup, business or investor.</p></div>
+      <div class="step"><span class="who">Students</span><div class="n">2</div><h3>Upload a project</h3><p class="muted">Add a project you already built for a course or graduation.</p></div>
+      <div class="step"><span class="who">Students</span><div class="n">3</div><h3>Choose what to share</h3><p class="muted">The summary is public. You decide who sees the full details and your contact.</p></div>
+      <div class="step"><span class="who">Businesses</span><div class="n">4</div><h3>Search and filter</h3><p class="muted">The project library is searchable by field, university, country and language.</p></div>
+      <div class="step"><span class="who">Businesses</span><div class="n">5</div><h3>Unlock full details</h3><p class="muted">Subscribers open the full report, files and the student's contact.</p></div>
+      <div class="step"><span class="who">Businesses</span><div class="n">6</div><h3>Send a request</h3><p class="muted">Offer a job or internship, buy or license the project, invest or collaborate.</p></div>
+    </div>
+  </div></div>
+
+  <div class="band" style="background:var(--srf)"><div class="wrap">
+    <h2>Good projects should not be forgotten after the grade</h2>
+    <p style="max-width:44em">Students spend months building projects that are never used once the semester ends. Businesses want new ideas and young talent but don't know where to find them. There was no single place that connects the two.</p>
+    <div class="two">
+      <div class="panel"><h3>For students</h3><ul><li>Show your work and get noticed</li><li>Get a job or internship</li><li>Get money for your project, or an investor</li></ul></div>
+      <div class="panel"><h3>For businesses and investors</h3><ul><li>Find new ideas and solutions quickly and at low cost</li><li>Discover young talent</li><li>Invest in promising projects early</li></ul></div>
+    </div>
+  </div></div>
+
+  <div class="band"><div class="wrap">
+    <h2>Three fields to start</h2>
+    <p class="muted" style="max-width:44em">We focus on three academic fields and on the startups and SMEs that need their ideas, then grow from there.</p>
+    <div class="fields">
+      <a class="fld f-tech" href="#explore" data-field="tech"><span id="g-tech"></span><h3 style="color:var(--ink)">Technology &amp; Engineering</h3></a>
+      <a class="fld f-biz" href="#explore" data-field="biz"><span id="g-biz"></span><h3 style="color:var(--redk)">Business &amp; Marketing</h3></a>
+      <a class="fld f-design" href="#explore" data-field="design"><span id="g-design"></span><h3 style="color:var(--ink)">Design &amp; Creative</h3></a>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-top:48px"><h2>Featured projects</h2><a class="btn ghost sm" href="#explore">See all projects</a></div>
+    <div id="featured" class="grid" style="margin-top:22px"></div>
+  </div></div>
+
+  <div class="band dark"><div class="wrap vm">
+    <div><h2>Our vision</h2><p>To become the global bridge connecting university students with businesses, so that no valuable student project or idea is lost after the semester ends.</p></div>
+    <div><h2>Our mission</h2><p>To give students one place to show the projects they have built, and to give businesses an easy way to find those projects and work with the students behind them.</p></div>
+  </div></div>
+</section>
+
+<!-- EXPLORE -->
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+.card{display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;color:var(--ink);transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.cov{height:110px;display:flex;align-items:end;justify-content:space-between;padding:12px 16px;font-size:13px;font-weight:600}
+.f-tech{background:var(--nude);color:var(--ink)}.f-biz{background:var(--tint);color:var(--redk)}.f-design{background:var(--srf);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.cb{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.cb p{margin:0;font-size:15px;color:var(--mut)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin-top:auto}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tags span{background:var(--nude);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 10px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px}
+@media(max-width:900px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters .q{grid-column:1/-1}}
+.empty{padding:40px;text-align:center;border:1.5px dashed var(--line);border-radius:16px}
+</style>
+<section data-view="explore" hidden><div class="band"><div class="wrap">
+  <h1>Project library</h1>
+  <p class="muted">Searchable worldwide by field, university, country and language.</p>
+  <div class="filters" role="search">
+    <div class="q"><label for="f-q">Search</label><input id="f-q" type="search" placeholder="Try queue, packaging, marketing"></div>
+    <div><label for="f-field">Field</label><select id="f-field"></select></div>
+    <div><label for="f-uni">University</label><select id="f-uni"></select></div>
+    <div><label for="f-country">Country</label><select id="f-country"></select></div>
+    <div><label for="f-lang">Language</label><select id="f-lang"></select></div>
+  </div>
+  <p id="count" class="muted small"></p>
+  <div id="results" class="grid"></div>
+  <p class="muted small" style="margin-top:18px">Projects marked sample are example content for this prototype.</p>
+</div></div></section>
+
+<!-- PROJECT -->
+<style>
+.pd{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;margin-top:22px}
+.pd .cov{height:160px;border-radius:18px;font-size:14px}
+.locked{position:relative;border:1.5px dashed var(--car);border-radius:16px;padding:20px;margin-top:18px;min-height:250px}
+.locked .blur{filter:blur(5px);user-select:none;color:var(--mut)}
+.locked .over{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px}
+.locked .over div{background:var(--srf);padding:18px;border-radius:14px;border:1px solid var(--line);max-width:340px}
+.side{display:flex;flex-direction:column;gap:14px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;font-size:15px}.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:600}
+@media(max-width:860px){.pd{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section data-view="project" hidden><div class="band"><div class="wrap" id="pd"></div></div></section>
+
+<!-- UPLOAD -->
+<style>
+.form{max-width:760px;display:grid;gap:18px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:16px;margin:0;background:var(--srf)}
+legend{font-weight:700;padding:0 6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-weight:500}
+.opt input{width:20px;height:20px;min-height:0;margin-top:2px;flex:none;accent-color:var(--mut)}
+.opt span{font-size:15px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg label{margin:0;border:1.5px solid var(--line);border-radius:999px;padding:10px 16px;cursor:pointer;display:flex;gap:8px;align-items:center;font-size:15px}
+.seg input{width:auto;min-height:0;accent-color:var(--mut)}
+</style>
+<section data-view="upload" hidden><div class="band"><div class="wrap">
+  <h1>Upload a project</h1>
+  <p class="muted">Add a project you have already finished. The summary is always public; you choose what else people see.</p>
+  <div id="up-gate"></div>
+  <form id="up" class="form" style="margin-top:22px">
+    <div><label for="u-title">Project title</label><input id="u-title" required maxlength="90" placeholder="e.g. SmartQueue: clinic waiting-time app"></div>
+    <div class="row2">
+      <div><label for="u-field">Field</label><select id="u-field" required></select></div>
+      <div><label for="u-year">Year finished</label><input id="u-year" type="number" min="2000" max="2030" value="2026"></div>
+      <div><label for="u-uni">University</label><input id="u-uni" required></div>
+      <div><label for="u-country">Country</label><input id="u-country" required></div>
+      <div><label for="u-lang">Language</label><input id="u-lang" value="English" required></div>
+      <div><label for="u-seek">Looking for</label><select id="u-seek"><option>Investment</option><option>Internship or job</option><option>Sell or license</option><option>Collaboration</option></select></div>
+    </div>
+    <div><label for="u-sum">Public summary (2–3 sentences)</label><textarea id="u-sum" rows="3" required maxlength="320"></textarea></div>
+    <div><label for="u-det">Full details (report, results, how it works)</label><textarea id="u-det" rows="5" required></textarea></div>
+    <div><label for="u-file">Attach files (report, slides, code)</label><input id="u-file" type="file" multiple></div>
+    <fieldset><legend>Choose what to share</legend>
+      <label class="opt"><input type="checkbox" id="s-name" checked><span>Show my name on the public project page</span></label>
+      <div class="seg" role="radiogroup" aria-label="Who sees full details" style="margin:8px 0">
+        <label><input type="radio" name="s-det" value="unlock" checked>Full details: businesses who unlock</label>
+        <label><input type="radio" name="s-det" value="request">Full details: only after I accept a request</label>
+      </div>
+      <label class="opt"><input type="checkbox" id="s-contact" checked><span>Show my email to businesses who can see full details</span></label>
+    </fieldset>
+    <div class="ctas"><button class="btn" type="submit">Publish project</button><a class="btn ghost" href="#dashboard">Cancel</a></div>
+  </form>
+</div></div></section>
+
+<!-- DASHBOARD -->
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:14px;margin:22px 0}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat b{display:block;font:700 40px "Playfair Display",Georgia,serif}
+.list{display:grid;gap:12px;margin-top:14px}
+.item{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.pill{border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;background:var(--nude);white-space:nowrap}
+.pill.ok{color:var(--ok)}.pill.bad{color:var(--bad)}
+</style>
+<section data-view="dashboard" hidden><div class="band"><div class="wrap" id="dash"></div></div></section>
+
+<!-- CHALLENGES -->
+<section data-view="challenges" hidden><div class="band"><div class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap"><div><h1>Sponsored challenges</h1><p class="muted">Businesses post real problems. Students send their solutions.</p></div><button class="btn" id="post-ch">Post a challenge</button></div>
+  <div id="chs" class="grid" style="margin-top:22px"></div>
+  <p class="muted small" style="margin-top:18px">Challenges marked sample are example content for this prototype.</p>
+</div></div></section>
+
+<!-- PRICING -->
+<style>
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px}
+.plan{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.plan.hi{background:#0e0e10;color:#f4f2ee;border-color:var(--gold)}.plan.hi .price{color:#d4b67e}.plan.hi h3{color:#f4f2ee!important}
+.plan .price{font:700 44px "Playfair Display",Georgia,serif;white-space:nowrap}
+.plan ul{margin:0;padding-left:20px;flex:1}
+.revs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px}
+@media(max-width:860px){.plans{grid-template-columns:minmax(0,1fr)}.revs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section data-view="pricing" hidden><div class="band"><div class="wrap">
+  <h1>For businesses and investors</h1>
+  <p class="muted" style="max-width:44em">Browsing is free. Subscribe to unlock full project details and contact students. Students always use Ventriva for free.</p>
+  <div class="plans" id="plans"></div>
+  <h2 style="margin-top:48px">How Ventriva earns</h2>
+  <div class="revs">
+    <div class="panel"><h3>Business subscriptions</h3><p class="muted">Paid access to advanced features such as unlocking full details.</p></div>
+    <div class="panel"><h3>Transaction commission</h3><p class="muted">A percentage of successful deals between businesses and students.</p></div>
+    <div class="panel"><h3>Sponsored challenges</h3><p class="muted">Businesses pay to publish real-world challenges and receive solutions.</p></div>
+    <div class="panel"><h3>Premium matching</h3><p class="muted">We help businesses find the student projects that fit their needs.</p></div>
+  </div>
+  <p class="muted small" style="margin-top:18px">Prices shown are sample figures for this prototype.</p>
+</div></div></section>
+
+<!-- LOG IN -->
+<style>
+.auth{display:grid;place-items:center}
+.authcard{width:min(560px,100%);background:var(--bg);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:22px;padding:clamp(24px,4vw,44px);display:grid;gap:18px;box-shadow:0 30px 70px -44px rgba(0,0,0,.4)}
+.authcard.wide{width:min(680px,100%)}
+.authcard h1{font-size:clamp(32px,4vw,42px)}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.role{position:relative;margin:0;display:grid;gap:2px;justify-items:start;padding:18px;border:1.5px solid var(--line);border-radius:16px;cursor:pointer;transition:border-color .2s,background .2s}
+.role:hover{border-color:var(--gold)}
+.role input{position:absolute;opacity:0;pointer-events:none}
+.role svg{width:30px;height:30px;color:var(--gold);margin-bottom:8px}
+.role b{font:600 19px "Playfair Display",Georgia,serif}.role small{color:var(--mut);font-size:13px;font-weight:500}
+.role:has(input:checked){border-color:var(--car);background:var(--tint)}.role:has(input:checked) svg{color:var(--car)}
+.role:has(input:checked)::after{content:"";position:absolute;top:14px;right:14px;width:20px;height:20px;border-radius:50%;background:var(--car) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 10.5l2.5 2.5L14 7.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.role:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+.demohint{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--srf);font-size:14px;color:var(--mut)}
+.or{text-align:center;font-size:14px;color:var(--mut);margin:0}
+@media(max-width:440px){.roles{grid-template-columns:1fr}}
+</style>
+<section data-view="login" hidden><div class="band"><div class="wrap auth">
+  <form id="li" class="authcard" novalidate>
+    <div><h1>Welcome back</h1><p class="muted" style="margin-top:8px">First choose how you use Ventriva.</p></div>
+    <div class="roles" role="radiogroup" aria-label="Account type">
+      <label class="role"><input type="radio" name="lrole" value="student" checked><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11l12-6 12 6-12 6z"/><path d="M7 13.5V19c3.5 3 10.5 3 14 0v-5.5"/><path d="M26 11v6"/></svg><b>Student</b><small>I showcase my projects</small></label>
+      <label class="role"><input type="radio" name="lrole" value="business"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="22" height="15" rx="3"/><path d="M10 9V6a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M3 15h22"/></svg><b>Business owner</b><small>I discover and invest</small></label>
+    </div>
+    <div><label for="l-em">Email</label><input id="l-em" type="email" required autocomplete="email"></div>
+    <div><label for="l-pw">Password</label><input id="l-pw" type="password" required autocomplete="current-password"></div>
+    <p id="l-err" class="small" style="color:var(--bad);margin:0" hidden></p>
+    <button class="btn" type="submit" id="l-btn" style="width:100%">Log in as a student</button>
+    <div class="demohint"><span id="l-demo">Demo student: mariam@sample.edu, password demo123</span><button type="button" class="btn ghost sm" id="l-fill">Use demo</button></div>
+    <p class="or">New to Ventriva? <a href="#signup">Create an account</a></p>
+  </form>
+</div></div></section>
+
+<!-- SIGN UP -->
+<section data-view="signup" hidden><div class="band"><div class="wrap auth">
+  <form id="su" class="authcard wide">
+    <div><h1>Create your account</h1><p class="muted" style="margin-top:8px">Are you joining as a student or a business owner?</p></div>
+    <div class="roles" role="radiogroup" aria-label="Account type">
+      <label class="role"><input type="radio" name="role" value="student" checked><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11l12-6 12 6-12 6z"/><path d="M7 13.5V19c3.5 3 10.5 3 14 0v-5.5"/><path d="M26 11v6"/></svg><b>Student</b><small>Showcase your work for free</small></label>
+      <label class="role"><input type="radio" name="role" value="business"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="22" height="15" rx="3"/><path d="M10 9V6a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M3 15h22"/></svg><b>Business owner</b><small>Find projects and talent</small></label>
+    </div>
+    <div class="row2">
+      <div><label for="s-nm">Full name</label><input id="s-nm" required autocomplete="name"></div>
+      <div><label for="s-em">Email</label><input id="s-em" type="email" required autocomplete="email"></div>
+      <div><label for="s-org" id="s-org-l">University</label><input id="s-org" required></div>
+      <div><label for="s-co">Country</label><input id="s-co" required autocomplete="country-name"></div>
+      <div><label for="s-pw">Password</label><input id="s-pw" type="password" required minlength="6" autocomplete="new-password"></div>
+    </div>
+    <button class="btn" type="submit" style="width:100%">Create account</button>
+    <p class="or">Already have an account? <a href="#login">Log in</a></p>
+    <p class="muted small" style="text-align:center;margin:0">This prototype keeps accounts in your browser only. No email is sent.</p>
+  </form>
+</div></div></section>
+</main>
+
+
+
+<style>
+.ov{position:fixed;inset:0;background:rgb(10 10 14/.5);display:grid;place-items:center;padding:16px;z-index:50}
+.ov[hidden]{display:none}
+.mb{background:var(--bg);border-radius:18px;padding:24px;max-width:520px;width:100%;max-height:90vh;overflow:auto;display:grid;gap:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--esp);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:60;font-weight:600;max-width:calc(100% - 32px)}
+</style>
+<div class="ov" id="ov" hidden role="dialog" aria-modal="true"><div class="mb" id="mb"></div></div>
+<div id="toast" hidden role="status"></div>
+
+<script>
+{
+const K='ventriva-proto-v1';
+const blank={accounts:[],user:null,projects:[],unlocked:[],requests:[],subs:[],challenges:[],plan:'free',seen:{}};
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+S=Object.assign({},blank,S||{});
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const FIELDS={tech:'Technology & Engineering',biz:'Business & Marketing',design:'Design & Creative'};
+const GL={tech:'<path d="M12 4v4M12 16v4M4 12h4M16 12h4M6.3 6.3l2.8 2.8M14.9 14.9l2.8 2.8M6.3 17.7l2.8-2.8M14.9 9.1l2.8-2.8"/><circle cx="12" cy="12" r="3"/>',biz:'<path d="M4 20V10M10 20V5M16 20v-7M22 20H2"/>',design:'<path d="M12 3l7 7-7 11-7-11z"/><circle cx="12" cy="11" r="2"/>'};
+const glyph=(f,s=30)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GL[f]}</svg>`;
+const STUDENT={role:'student',name:'Mariam Hassan',email:'mariam@sample.edu',org:'Cairo University',country:'Egypt'};
+const BUSINESS={role:'business',name:'Omar Nabil',email:'omar@deltaclinics.sample',org:'Delta Clinics',country:'Egypt'};
+const P=(id,title,field,uni,country,lang,student,seeking,summary,details,owner,shareDet='unlock')=>({id,title,field,uni,country,lang,student,seeking,summary,details,owner,year:2026,sample:true,share:{name:true,details:shareDet,contact:true}});
+const SAMPLE=[
+P('p1','SmartQueue: clinic waiting-time app','tech','Cairo University','Egypt','English','Mariam Hassan',['Collaboration','Investment'],'Patients join a clinic queue from their phone and get a text message when it is almost their turn.','Built with Flutter and Firebase. Tested for two weeks at a university clinic with 140 patients. Includes the admin screen for reception, SMS alerts and a report on how long patients waited before and after. Repository, final report and demo video included.','mariam@sample.edu'),
+P('p2','SolarCool: solar fridge for street vendors','tech','University of Nairobi','Kenya','English','Brian Otieno',['Investment','Sell or license'],'A low-cost solar cooler that keeps drinks and fruit cold for vendors without power.','Prototype built from recycled parts. Full CAD drawings, bill of materials, cost breakdown and a test log over ten days of use.','brian@sample.edu'),
+P('p3','Loyalty cards for small cafés','biz','The British University in Egypt','Egypt','Arabic','Nour Adel',['Collaboration'],'A simple stamp-card and WhatsApp plan that helps small cafés bring customers back.','Marketing plan, customer survey of 220 people, card designs and a cost sheet for a café to run the plan for three months.','nour@sample.edu','request'),
+P('p4','Market entry plan for an olive-oil brand','biz','Universidad de Granada','Spain','Spanish','Lucía Romero',['Internship or job'],'How a family olive-oil producer can start selling online to three EU countries.','Market research, competitor table, pricing model and a 12-month launch plan.','lucia@sample.edu'),
+P('p5','Plastic-free packaging for a bakery','design','German University in Cairo','Egypt','English','Youssef Samir',['Sell or license','Collaboration'],'Folded paper packaging for bread and pastries that replaces plastic bags.','Dielines ready for print, material samples list, supplier quotes and photos of the prototypes.','youssef@sample.edu'),
+P('p6','Hospital wayfinding signs','design','TU Berlin','Germany','German','Jonas Weber',['Internship or job'],'A sign and colour system that helps visitors find their way inside a large hospital.','Full sign family, floor maps, colour and type rules and results of a walk-through test with visitors.','jonas@sample.edu'),
+P('p7','Stock forecasting for small pharmacies','tech','University of Delhi','India','English','Priya Sharma',['Investment','Collaboration'],'A spreadsheet-based tool that predicts which medicines a small pharmacy will run out of next week.','Python model, sample data, accuracy report and a simple dashboard for pharmacists.','priya@sample.edu'),
+P('p8','Instagram campaign for women-owned crafts','biz','Université Mohammed V','Morocco','French','Salma Benali',['Collaboration'],'A social media campaign that helped five women-owned craft shops sell online.','Campaign calendar, post templates, results per shop and a guide other shops can follow.','salma@sample.edu'),
+P('p9','Arabic-first e-learning app design','design','University of Jordan','Jordan','Arabic','Lina Haddad',['Sell or license','Internship or job'],'A complete app design for right-to-left learning, built for school students.','Figma file with 60 screens, component library and usability test notes.','lina@sample.edu')];
+const SEEDREQ=[{id:'r0',pid:'p1',from:'Giza Family Clinics',name:'Hana Fawzy',type:'Collaboration',msg:'We run three clinics in Giza and would like to try SmartQueue for a month.',status:'New',date:'8 Dec 2026',sample:true}];
+const CH=[{id:'c1',co:'Nile Bakery Co.',title:'Cut delivery packaging cost',field:'design',prize:'Paid pilot',due:'15 Jan 2027',text:'Design packaging that keeps bread fresh for a day and costs less than our current bags.',sample:true},{id:'c2',co:'Delta Clinics',title:'Fewer missed appointments',field:'tech',prize:'EGP 20,000',due:'31 Jan 2027',text:'Find a simple way to remind patients and cut no-shows at our clinics.',sample:true},{id:'c3',co:'Atlas Crafts',title:'Reach buyers abroad',field:'biz',prize:'Internship',due:'20 Feb 2027',text:'Plan how a small crafts brand can start selling to customers in Europe.',sample:true}];
+const PLANS=[{id:'free',name:'Explorer',price:'Free',per:'',items:['Browse and search every project','Read public summaries','Join sponsored challenges as a viewer']},{id:'pro',name:'Business Pro',price:'$29',per:'/month',items:['Unlock full project details','See student contact details','Send unlimited requests','Post sponsored challenges'],hi:true},{id:'match',name:'Premium Matching',price:'$99',per:'/month',items:['Everything in Business Pro','A shortlist of matching projects every month','Help from our team to set up deals']}];
+
+const all=()=>[...S.projects,...SAMPLE];
+const reqs=()=>[...S.requests,...SEEDREQ.filter(r=>!S.seen[r.id+'_del']).map(r=>Object.assign({},r,S.seen[r.id]?{status:S.seen[r.id]}:{}))];
+const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)};
+const modal=h=>{$('mb').innerHTML=h;$('ov').hidden=false;const f=$('mb').querySelector('input,select,textarea,button');f&&f.focus()};
+const close=()=>{$('ov').hidden=true};
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.dataset.close!==undefined)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+const U=()=>S.user;
+const isBiz=()=>U()&&U().role==='business';
+const canSee=p=>{const u=U();if(!u)return false;if(p.owner===u.email)return true;if(u.role!=='business'||!S.unlocked.includes(p.id))return false;return p.share.details==='unlock'||reqs().some(r=>r.pid===p.id&&r.by===u.email&&r.status==='Accepted')};
+
+const card=p=>`<a class="card" href="#project-${esc(p.id)}"><div class="cov f-${p.field}">${glyph(p.field)}<span>${esc(FIELDS[p.field])}</span></div><div class="cb"><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p><div class="tags">${p.seeking.map(t=>`<span>${esc(t)}</span>`).join('')}</div><div class="meta"><span>${esc(p.uni)}</span><span>${esc(p.country)}</span><span>${esc(p.lang)}</span>${p.sample?'<span>Sample</span>':''}</div></div></a>`;
+
+function acct(){const u=U(),r=u?u.role:'visitor';document.querySelectorAll('[data-show]').forEach(a=>a.hidden=!a.dataset.show.split(' ').includes(r));$('hs').hidden=r!=='business';
+$('acct').innerHTML=u?`<a class="btn ghost sm" href="#dashboard">${esc(u.name.split(' ')[0])}</a><button class="btn ghost sm" id="logout">Log out</button>`:'<a class="btn ghost sm" href="#login">Log in</a><a class="btn sm" href="#signup">Sign up</a>';
+const lo=$('logout');lo&&(lo.onclick=()=>{S.user=null;save();acct();toast('Logged out');location.hash='home'});
+document.querySelectorAll('[data-as]').forEach(b=>b.classList.toggle('on',(u?u.role:'visitor')===b.dataset.as&&(!u||u.email===STUDENT.email||u.email===BUSINESS.email)))}
+
+function opts(sel,label,vals){const v=sel.value;sel.innerHTML=`<option value="">${label}</option>`+vals.map(x=>`<option value="${esc(x[0])}">${esc(x[1])}</option>`).join('');sel.value=vals.some(x=>x[0]===v)?v:''}
+function explore(){const ps=all();const uniq=k=>[...new Set(ps.map(p=>p[k]))].sort().map(x=>[x,x]);
+opts($('f-field'),'All fields',Object.entries(FIELDS));opts($('f-uni'),'All universities',uniq('uni'));opts($('f-country'),'All countries',uniq('country'));opts($('f-lang'),'All languages',uniq('lang'));filter()}
+function filter(){const q=$('f-q').value.trim().toLowerCase(),f=$('f-field').value,u=$('f-uni').value,c=$('f-country').value,l=$('f-lang').value;
+const r=all().filter(p=>(!q||(p.title+' '+p.summary+' '+p.seeking.join(' ')).toLowerCase().includes(q))&&(!f||p.field===f)&&(!u||p.uni===u)&&(!c||p.country===c)&&(!l||p.lang===l));
+$('count').textContent=`${r.length} project${r.length===1?'':'s'} found`;
+$('results').innerHTML=r.length?r.map(card).join(''):'<div class="empty"><h3>No projects match</h3><p class="muted">Try fewer filters or a different word.</p></div>'}
+['f-q','f-field','f-uni','f-country','f-lang'].forEach(i=>$(i).addEventListener('input',filter));
+
+function project(id){const p=all().find(x=>x.id===id);if(!p){$('pd').innerHTML='<h1>Project not found</h1><p><a href="#explore">Back to the library</a></p>';return}
+const u=U(),own=u&&p.owner===u.email,see=canSee(p),unl=S.unlocked.includes(p.id);
+const mine=u?reqs().filter(r=>r.pid===p.id&&r.by===u.email):[];
+let lock;
+if(see)lock=`<div class="panel" style="margin-top:18px"><h3>Full details</h3><p>${esc(p.details)}</p>${p.share.contact?`<p><strong>Contact:</strong> ${esc(p.owner)}</p>`:'<p class="muted">The student chose not to show their email. Send a request to reach them.</p>'}<p class="muted small">Attached files: final report, slides${p.field==='tech'?', code repository':''}</p></div>`;
+else if(unl&&p.share.details==='request')lock=`<div class="locked"><p class="blur">${esc(p.details)}</p><div class="over"><div><strong>Waiting for the student</strong><p class="muted small">This student shares full details after accepting a request.</p>${mine.length?`<span class="pill">Request ${esc(mine[0].status)}</span>`:'<button class="btn sm" data-req>Send a request</button>'}</div></div></div>`;
+else lock=`<div class="locked"><p class="blur">${esc(p.details)}</p><div class="over"><div><strong>Full report, files and contact are locked</strong><p class="muted small">${p.share.details==='request'?'Unlock, then the student shares details after accepting your request.':'Businesses with a subscription can unlock this project.'}</p><button class="btn sm car" data-unlock>Unlock full details</button></div></div></div>`;
+$('pd').innerHTML=`<a href="#explore" class="muted">← Back to the library</a>
+<div class="pd"><div><div class="cov f-${p.field}">${glyph(p.field,40)}<span>${esc(FIELDS[p.field])}</span></div><h1 style="margin-top:20px">${esc(p.title)}</h1><p style="font-size:18px">${esc(p.summary)}</p><div class="tags">${p.seeking.map(t=>`<span>${esc(t)}</span>`).join('')}</div>${lock}</div>
+<aside class="side"><div class="panel"><dl class="kv"><dt>Student</dt><dd>${p.share.name?esc(p.student):'Name hidden'}</dd><dt>University</dt><dd>${esc(p.uni)}</dd><dt>Country</dt><dd>${esc(p.country)}</dd><dt>Language</dt><dd>${esc(p.lang)}</dd><dt>Finished</dt><dd>${esc(p.year)}</dd><dt>Details</dt><dd>${p.share.details==='unlock'?'Open to subscribers':'After an accepted request'}</dd></dl></div>
+${own?'<div class="panel"><strong>This is your project.</strong><p class="muted small">Requests from businesses appear on your dashboard.</p><a class="btn sm" href="#dashboard">Open dashboard</a></div>':
+u&&u.role==='student'?'<div class="panel"><p class="muted">Businesses can unlock this project and send requests to the student.</p></div>':
+`<div class="panel"><h3>Interested?</h3><p class="muted small">Offer a job or internship, buy or license it, invest or collaborate.</p>${mine.length?mine.map(r=>`<p>Your request: <span class="pill ${r.status==='Accepted'?'ok':r.status==='Declined'?'bad':''}">${esc(r.status)}</span></p>`).join(''):'<button class="btn" data-req style="width:100%">Send a request</button>'}</div>`}
+${p.sample?'<p class="muted small">Sample project for this prototype.</p>':''}</aside></div>`;
+const ub=$('pd').querySelector('[data-unlock]');ub&&ub.addEventListener('click',()=>unlock(p));
+$('pd').querySelectorAll('[data-req]').forEach(b=>b.addEventListener('click',()=>request(p)))}
+
+function needBiz(then){if(!U()){modal(`<h2>Sign up first</h2><p class="muted">Create a business account, or try the demo as a business.</p><div class="ctas"><a class="btn" href="#signup" data-role="business" data-close>Sign up</a><button class="btn ghost" id="m-demo">Try as demo business</button></div>`);$('m-demo').onclick=()=>{S.user=BUSINESS;save();close();acct();then()};return false}
+if(!isBiz()){toast('Switch to a business account to do this');return false}return true}
+function unlock(p){if(!needBiz(()=>unlock(p)))return;
+const go=()=>{S.unlocked.includes(p.id)||S.unlocked.push(p.id);save();toast('Project unlocked');route()};
+if(S.plan==='free'){modal(`<h2>Unlock with Business Pro</h2><p>Business Pro lets you unlock full details, see contacts and send unlimited requests.</p><p><strong style="font:700 32px 'Playfair Display',Georgia,serif">$29</strong> per month <span class="muted small">(sample price)</span></p><p class="muted small">Demo only: no payment is taken.</p><div class="ctas"><button class="btn" id="m-pro">Start Business Pro</button><button class="btn ghost" data-close>Not now</button></div>`);$('m-pro').onclick=()=>{S.plan='pro';close();go()}}else go()}
+function request(p){if(!needBiz(()=>request(p)))return;
+modal(`<h2>Send a request</h2><p class="muted">To the student behind “${esc(p.title)}”.</p><form id="rq" style="display:grid;gap:14px"><div><label for="rq-t">What are you offering?</label><select id="rq-t"><option>Collaboration</option><option>Internship or job</option><option>Buy or license the project</option><option>Investment</option></select></div><div><label for="rq-m">Message</label><textarea id="rq-m" rows="4" required>Hello, we like your project and would like to talk about working together.</textarea></div><div class="ctas"><button class="btn" type="submit">Send request</button><button class="btn ghost" type="button" data-close>Cancel</button></div></form>`);
+$('rq').addEventListener('submit',e=>{e.preventDefault();const u=U();S.requests.unshift({id:'r'+Date.now(),pid:p.id,by:u.email,from:u.org,name:u.name,type:$('rq-t').value,msg:$('rq-m').value.slice(0,600),status:'New',date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})});save();close();toast('Request sent to the student');route()})}
+
+function setStatus(id,st){const r=S.requests.find(x=>x.id===id);if(r)r.status=st;else S.seen[id]=st;save();toast('Request '+st.toLowerCase());dash()}
+function dash(){const u=U(),el=$('dash');
+if(!u){el.innerHTML='<h1>Your dashboard</h1><p class="muted">Sign up or choose a demo view at the top to see a dashboard.</p><a class="btn" href="#signup">Sign up</a>';return}
+if(u.role==='student'){const mine=all().filter(p=>p.owner===u.email),ids=mine.map(p=>p.id),inc=reqs().filter(r=>ids.includes(r.pid));
+el.innerHTML=`<h1>Hello, ${esc(u.name.split(' ')[0])}</h1><p class="muted">${esc(u.org)}, ${esc(u.country)} · Student account</p>
+<div class="stats"><div class="stat"><b>${mine.length}</b>Projects</div><div class="stat"><b>${inc.length}</b>Requests received</div><div class="stat"><b>${inc.filter(r=>r.status==='Accepted').length}</b>Accepted</div><div class="stat"><b>${S.subs.filter(s=>s.by===u.email).length}</b>Challenge entries</div></div>
+<div class="two"><div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>Requests</h2></div><div class="list">${inc.length?inc.map(r=>{const p=all().find(x=>x.id===r.pid);return`<div class="item"><div><strong>${esc(r.from)}</strong> · ${esc(r.type)}<br><span class="muted small">On “${esc(p?p.title:'')}”, ${esc(r.date)}</span><p style="margin:6px 0 0">${esc(r.msg)}</p></div><div class="ctas">${r.status==='New'?`<button class="btn sm" data-st="Accepted" data-id="${esc(r.id)}">Accept</button><button class="btn sm ghost" data-st="Declined" data-id="${esc(r.id)}">Decline</button>`:`<span class="pill ${r.status==='Accepted'?'ok':'bad'}">${esc(r.status)}</span>`}</div></div>`}).join(''):'<div class="empty">No requests yet. Businesses that like your project will appear here.</div>'}</div></div>
+<div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>My projects</h2><a class="btn sm" href="#upload">Upload project</a></div><div class="list">${mine.length?mine.map(p=>`<a class="item" href="#project-${esc(p.id)}" style="text-decoration:none"><div><strong>${esc(p.title)}</strong><br><span class="muted small">${esc(FIELDS[p.field])} · details ${p.share.details==='unlock'?'open to subscribers':'after accepted request'}</span></div><span class="pill">View</span></a>`).join(''):'<div class="empty">You have not uploaded a project yet.</div>'}</div></div></div>`}
+else{const sent=reqs().filter(r=>r.by===u.email),un=all().filter(p=>S.unlocked.includes(p.id)),plan=PLANS.find(x=>x.id===S.plan);
+el.innerHTML=`<h1>${esc(u.org)}</h1><p class="muted">${esc(u.name)}, ${esc(u.country)} · Business account · Plan: <strong>${esc(plan.name)}</strong> ${S.plan==='free'?'<a href="#pricing">Upgrade</a>':''}</p>
+<div class="stats"><div class="stat"><b>${un.length}</b>Projects unlocked</div><div class="stat"><b>${sent.length}</b>Requests sent</div><div class="stat"><b>${sent.filter(r=>r.status==='Accepted').length}</b>Accepted</div><div class="stat"><b>${S.challenges.filter(c=>c.by===u.email).length}</b>Challenges posted</div></div>
+<div class="two"><div><h2>Requests sent</h2><div class="list">${sent.length?sent.map(r=>{const p=all().find(x=>x.id===r.pid);return`<a class="item" href="#project-${esc(r.pid)}" style="text-decoration:none"><div><strong>${esc(p?p.title:'')}</strong><br><span class="muted small">${esc(r.type)}, ${esc(r.date)}</span></div><span class="pill ${r.status==='Accepted'?'ok':r.status==='Declined'?'bad':''}">${r.status==='New'?'Waiting':esc(r.status)}</span></a>`}).join(''):'<div class="empty">No requests yet. <a href="#explore">Find a project</a>.</div>'}</div></div>
+<div><h2>Unlocked projects</h2><div class="list">${un.length?un.map(p=>`<a class="item" href="#project-${esc(p.id)}" style="text-decoration:none"><div><strong>${esc(p.title)}</strong><br><span class="muted small">${esc(p.uni)}, ${esc(p.country)}</span></div><span class="pill">Open</span></a>`).join(''):'<div class="empty">Nothing unlocked yet.</div>'}</div></div></div>`}
+el.querySelectorAll('[data-st]').forEach(b=>b.addEventListener('click',()=>setStatus(b.dataset.id,b.dataset.st)))}
+
+function chs(){const list=[...S.challenges,...CH];$('chs').innerHTML=list.map(c=>`<div class="card"><div class="cov f-${c.field}">${glyph(c.field)}<span>${esc(c.co)}</span></div><div class="cb"><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p><div class="meta"><span>Reward: ${esc(c.prize)}</span><span>Closes ${esc(c.due)}</span>${c.sample?'<span>Sample</span>':''}</div><button class="btn sm" data-sub="${esc(c.id)}" style="margin-top:8px">${S.subs.some(s=>s.cid===c.id&&U()&&s.by===U().email)?'Solution sent':'Submit a solution'}</button></div></div>`).join('');
+$('chs').querySelectorAll('[data-sub]').forEach(b=>b.addEventListener('click',()=>{const u=U();if(!u||u.role!=='student'){toast('Sign in as a student to submit a solution');return}
+if(S.subs.some(s=>s.cid===b.dataset.sub&&s.by===u.email))return;const mine=all().filter(p=>p.owner===u.email);
+modal(`<h2>Submit a solution</h2><form id="sb" style="display:grid;gap:14px"><div><label for="sb-p">Attach one of your projects</label><select id="sb-p"><option value="">None</option>${mine.map(p=>`<option value="${esc(p.id)}">${esc(p.title)}</option>`).join('')}</select></div><div><label for="sb-t">Your idea</label><textarea id="sb-t" rows="4" required></textarea></div><div class="ctas"><button class="btn" type="submit">Send solution</button><button class="btn ghost" type="button" data-close>Cancel</button></div></form>`);
+$('sb').addEventListener('submit',e=>{e.preventDefault();S.subs.push({cid:b.dataset.sub,by:u.email,pid:$('sb-p').value,text:$('sb-t').value.slice(0,800)});save();close();toast('Solution sent');chs()})}))}
+$('post-ch').addEventListener('click',()=>{if(!needBiz(()=>$('post-ch').click()))return;
+modal(`<h2>Post a challenge</h2><p class="muted small">Sponsored challenges start from $150 (sample price). Demo only: no payment is taken.</p><form id="pc" style="display:grid;gap:14px"><div><label for="pc-t">Challenge title</label><input id="pc-t" required maxlength="80"></div><div><label for="pc-f">Field</label><select id="pc-f">${Object.entries(FIELDS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select></div><div><label for="pc-d">What is the problem?</label><textarea id="pc-d" rows="3" required></textarea></div><div class="row2"><div><label for="pc-r">Reward</label><input id="pc-r" value="Paid pilot"></div><div><label for="pc-due">Closes</label><input id="pc-due" type="date" required></div></div><div class="ctas"><button class="btn" type="submit">Publish challenge</button><button class="btn ghost" type="button" data-close>Cancel</button></div></form>`);
+$('pc').addEventListener('submit',e=>{e.preventDefault();const u=U(),[y,m,d]=$('pc-due').value.split('-').map(Number);S.challenges.unshift({id:'c'+Date.now(),by:u.email,co:u.org,title:$('pc-t').value,field:$('pc-f').value,text:$('pc-d').value.slice(0,400),prize:$('pc-r').value.slice(0,40),due:new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})});save();close();toast('Challenge published');chs()})});
+
+function plans(){$('plans').innerHTML=PLANS.map(p=>`<div class="plan ${p.hi?'hi':''}"><h3 style="${p.hi?'color:var(--bg)':''}">${esc(p.name)}</h3><div class="price">${esc(p.price)}<span style="font:500 16px Inter">${esc(p.per)}</span></div><ul>${p.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul><button class="btn ${p.hi?'car':'ghost'}" data-plan="${p.id}">${S.plan===p.id&&isBiz()?'Current plan':p.id==='free'?'Start free':'Choose '+esc(p.name)}</button></div>`).join('');
+$('plans').querySelectorAll('[data-plan]').forEach(b=>b.addEventListener('click',()=>{if(!needBiz(()=>{S.plan=b.dataset.plan;save();plans()}))return;S.plan=b.dataset.plan;save();toast(PLANS.find(x=>x.id===S.plan).name+' active (demo, no payment)');plans()}))}
+
+function upload(){const u=U(),gate=$('up-gate'),f=$('up');
+opts($('u-field'),'Choose a field',Object.entries(FIELDS));
+if(!u||u.role!=='student'){gate.innerHTML=`<div class="panel" style="margin-top:22px"><p>Only student accounts can upload projects.</p><div class="ctas"><a class="btn" href="#signup" data-role="student">Sign up as a student</a><button class="btn ghost" id="g-demo">Try as demo student</button></div></div>`;f.hidden=true;$('g-demo').onclick=()=>{S.user=STUDENT;save();acct();upload()};return}
+gate.innerHTML='';f.hidden=false;if(!$('u-uni').value)$('u-uni').value=u.org;if(!$('u-country').value)$('u-country').value=u.country}
+$('up').addEventListener('submit',e=>{e.preventDefault();const u=U(),v=i=>$(i).value.trim();const p={id:'u'+Date.now(),title:v('u-title'),field:v('u-field'),uni:v('u-uni'),country:v('u-country'),lang:v('u-lang'),year:v('u-year'),student:u.name,seeking:[v('u-seek')],summary:v('u-sum'),details:v('u-det'),owner:u.email,share:{name:$('s-name').checked,details:document.querySelector('[name=s-det]:checked').value,contact:$('s-contact').checked}};
+if(!p.field){toast('Please choose a field');return}S.projects.unshift(p);save();e.target.reset();toast('Project published');location.hash='project-'+p.id});
+
+const lrole=()=>document.querySelector('[name=lrole]:checked').value;
+const lsync=()=>{const r=lrole();$('l-btn').textContent=r==='student'?'Log in as a student':'Log in as a business owner';$('l-demo').textContent=r==='student'?'Demo student: mariam@sample.edu, password demo123':'Demo business: omar@deltaclinics.sample, password demo123';$('l-err').hidden=true};
+document.querySelectorAll('[name=lrole]').forEach(r=>r.addEventListener('change',lsync));
+$('l-fill').addEventListener('click',()=>{const r=lrole();$('l-em').value=r==='student'?STUDENT.email:BUSINESS.email;$('l-pw').value='demo123'});
+$('li').addEventListener('submit',e=>{e.preventDefault();const em=$('l-em').value.trim().toLowerCase(),pw=$('l-pw').value,want=lrole(),err=$('l-err');
+if(!em||!pw){err.textContent='Please enter your email and password.';err.hidden=false;return}
+const demo={[STUDENT.email]:STUDENT,[BUSINESS.email]:BUSINESS};let acc=null;
+if(demo[em]&&pw==='demo123')acc=demo[em];else{const a=S.accounts.find(x=>x.email===em&&x.pw===pw);if(a){acc=Object.assign({},a);delete acc.pw}}
+if(!acc){err.textContent='Email or password is not right. Try again or create an account.';err.hidden=false;return}
+if(acc.role!==want){err.textContent=`This email belongs to a ${acc.role==='student'?'student':'business owner'} account. Choose "${acc.role==='student'?'Student':'Business owner'}" above to log in.`;err.hidden=false;return}
+err.hidden=true;S.user=acc;save();e.target.reset();lsync();acct();toast('Welcome back, '+acc.name.split(' ')[0]);location.hash=acc.role==='student'?'dashboard':'explore'});
+let pendingRole='student';
+function signup(){document.querySelector(`[name=role][value=${pendingRole}]`).checked=true;roleLbl()}
+const roleLbl=()=>{$('s-org-l').textContent=document.querySelector('[name=role]:checked').value==='student'?'University':'Company or organization'};
+document.querySelectorAll('[name=role]').forEach(r=>r.addEventListener('change',roleLbl));
+$('su').addEventListener('submit',e=>{e.preventDefault();const role=document.querySelector('[name=role]:checked').value;const em=$('s-em').value.trim().toLowerCase();if(S.accounts.some(a=>a.email===em)||[STUDENT.email,BUSINESS.email].includes(em)){toast('That email already has an account. Please log in.');return}
+S.user={role,name:$('s-nm').value.trim(),email:em,org:$('s-org').value.trim(),country:$('s-co').value.trim()};S.accounts.push(Object.assign({pw:$('s-pw').value},S.user));e.target.reset();if(role==='business')S.plan='free';save();toast('Welcome to Ventriva');acct();location.hash=role==='student'?'upload':'explore'});
+
+document.addEventListener('click',e=>{const a=e.target.closest('[data-role]');if(a)pendingRole=a.dataset.role;const fl=e.target.closest('[data-field]');if(fl){$('f-field').dataset.pre=fl.dataset.field}
+const ch=e.target.closest('[data-fc],[data-fl],[data-fu]');if(ch){chipPre={c:ch.dataset.fc||'',l:ch.dataset.fl||'',u:ch.dataset.fu||''}}
+const ag=e.target.closest('[data-as-go]');if(ag&&!U()){S.user=STUDENT;save();acct()}});
+document.querySelectorAll('[data-as]').forEach(b=>b.addEventListener('click',()=>{S.user=b.dataset.as==='student'?STUDENT:b.dataset.as==='business'?BUSINESS:null;save();acct();toast(b.dataset.as==='visitor'?'Viewing as a visitor':'Viewing as demo '+b.dataset.as);const go=home();if(location.hash==='#'+go)route();else location.hash=go}));
+const home=()=>{const u=U();return !u?'home':u.role==='student'?'upload':'explore'};
+$('hs').addEventListener('submit',e=>{e.preventDefault();$('f-q').value=$('hs-q').value;$('hs-q').value='';if(location.hash==='#explore')route();else location.hash='explore'});
+
+let chipPre=null;
+function route(){let h=location.hash.slice(1)||'home';let v=h,arg='';
+if(h.startsWith('project-')){v='project';arg=h.slice(8)}if(h==='home-how')v='home';
+if(!document.querySelector(`[data-view="${v}"]`))v='home';
+document.querySelectorAll('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);
+document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===v));
+if(v==='home'){$('featured').innerHTML=all().filter(p=>['p1','p5','p3'].includes(p.id)).map(card).join('');if(h!=='home-how')scrollTo(0,0);else $('home-how').scrollIntoView()}
+else scrollTo(0,0);
+if(v==='explore'){explore();if(chipPre){$('f-country').value=chipPre.c;$('f-lang').value=chipPre.l;$('f-uni').value=chipPre.u;chipPre=null;filter()}const pre=$('f-field').dataset.pre;if(pre){$('f-field').value=pre;delete $('f-field').dataset.pre;filter()}}
+if(v==='project')project(arg);if(v==='dashboard')dash();if(v==='challenges')chs();if(v==='pricing')plans();if(v==='upload')upload();if(v==='signup')signup();if(v==='login'){document.querySelector(`[name=lrole][value=${pendingRole}]`).checked=true;lsync()}}
+['tech','biz','design'].forEach(f=>{$('g-'+f).innerHTML=glyph(f,40)});$('mockcov').innerHTML=glyph('tech',34)+'<span>Sample project</span>';
+addEventListener('hashchange',route);acct();route();
+}
+</script>
+</body>
+</html>
